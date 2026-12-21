@@ -112,3 +112,4 @@ Both tests are underpowered (18 pairs; 40 rows, one rater): "not rejected" means
 
 ## B7. Limits
 One human rater with 40 labels (kappa and McNemar are rough); the second rater is the judge, which is from the same model family as the translators. Refusals remove the harshest conditions from the means. The 0.94 threshold hinges on one row. Costs depend on prompt-cache state.
+- **Haiku-judge arm:** the judge is the same model as the translators (haiku). It is a separate agent with a clean context, but the same model, which may bias its scores.

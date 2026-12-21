@@ -18,3 +18,5 @@ Two A/B tests, each changing **one thing**. Details: [`ab_prompt.md`](ab_prompt.
 - **Test 2:** haiku matched the human on 5 fewer of 40 rows than sonnet, which is not significant (p = 0.125), but haiku also scores 0.37 points lower on average over all 161 rows (p < 0.0001) at about 13% of sonnet's judge cost, so it is a harsher judge and its lower agreement may be real.
 
 Both tests are underpowered (18 pairs, 40 rows, one human rater), so "not rejected" means "not shown", not "no difference".
+
+**Limitation (test 2):** in the haiku-judge arm the judge is the same model as the translators (separate agent and clean context, but same model), which may bias its scores.
