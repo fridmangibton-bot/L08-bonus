@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""Paired permutation test, A vs B. Usage: uv run ab_test.py [--a results/A.csv --b results/B.csv --out results/ab.md]"""
+"""Paired permutation test, A vs B. Usage: uv run ab_test.py [--a results/A.csv --b results/B.csv --out results/ab_prompt.md]"""
 import argparse
 import csv
 import random
@@ -36,7 +36,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--a", default="results/A.csv")
     ap.add_argument("--b", default="results/B.csv")
-    ap.add_argument("--out", default="results/ab.md")
+    ap.add_argument("--out", default="results/ab_prompt.md")
     g = ap.parse_args()
     a, b = load(g.a), load(g.b)
     res = [test(a, b, m) for m in ("judge_score", "cosine_sim")]
