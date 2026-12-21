@@ -9,28 +9,37 @@ import random
 import re
 import string
 
-# QWERTY neighbours of each letter.
+# Keyboard neighbours of each letter: QWERTY and the standard Hebrew layout
+# (Hebrew letters sit in the same physical positions as q-w-e-r-t-y...).
 _ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+_ROWS_HE = ["קראטוןמפ", "שדגכעיחלךף", "זסבהנמצתץ"]
 NEIGHBOURS = {}
-for r, row in enumerate(_ROWS):
-    for c, ch in enumerate(row):
-        near = set()
-        if c > 0:
-            near.add(row[c - 1])
-        if c < len(row) - 1:
-            near.add(row[c + 1])
-        for dr in (-1, 1):
-            if 0 <= r + dr < len(_ROWS):
-                other = _ROWS[r + dr]
-                near.update(other[i] for i in (c - 1, c, c + 1) if 0 <= i < len(other))
-        NEIGHBOURS[ch] = sorted(near)
+for _rows in (_ROWS, _ROWS_HE):
+    for r, row in enumerate(_rows):
+        for c, ch in enumerate(row):
+            near = set()
+            if c > 0:
+                near.add(row[c - 1])
+            if c < len(row) - 1:
+                near.add(row[c + 1])
+            for dr in (-1, 1):
+                if 0 <= r + dr < len(_rows):
+                    other = _rows[r + dr]
+                    near.update(other[i] for i in (c - 1, c, c + 1) if 0 <= i < len(other))
+            NEIGHBOURS[ch] = sorted(near)
 
 WORDS = """banana spaceship violin umbrella glacier pickle thunder lantern
 walrus cactus marble trumpet volcano pajamas compass dolphin turnip
 saxophone igloo mustard pyramid kettle tornado biscuit helmet jungle
 oyster pendulum scooter anchor zebra mitten cobweb harvest""".split()
 
-_ASCII = set(string.ascii_letters)
+WORDS_HE = """בננה חללית כינור מטריה קרחון חמוצים רעם פנס
+קקטוס שיש חצוצרה פיג׳מה מצפן דולפין לפת סקסופון איגלו חרדל
+פירמידה קומקום סופה ביסקוויט קסדה ג׳ונגל צדפה מטוטלת קורקינט
+עוגן זברה כפפה קציר""".split()
+
+_HE = "".join(_ROWS_HE)
+_ASCII = set(string.ascii_letters) | set(_HE)  # all letters we may corrupt
 
 
 def _same_case(new, old):
@@ -68,9 +77,9 @@ def char_noise(text, level, seed):
 
 
 def word_noise(text, level, seed):
-    """Replace a fraction `level` of the words with unrelated English words."""
+    """Replace a fraction `level` of the words with unrelated words (English or Hebrew, matching the word's script)."""
     rng = random.Random(seed)
-    pattern = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*")
+    pattern = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*|[א-ת]+(?:[\"'״׳][א-ת]+)*")
     matches = list(pattern.finditer(text))
     chosen = set(rng.sample(range(len(matches)), round(level * len(matches))))
     out, pos = [], 0
@@ -78,7 +87,8 @@ def word_noise(text, level, seed):
         out.append(text[pos:m.start()])
         word = m.group()
         if idx in chosen:
-            word = _same_case(rng.choice([w for w in WORDS if w != word.lower()]), word)
+            pool = WORDS_HE if word[0] in _HE else WORDS
+            word = _same_case(rng.choice([w for w in pool if w != word.lower()]), word)
         out.append(word)
         pos = m.end()
     out.append(text[pos:])

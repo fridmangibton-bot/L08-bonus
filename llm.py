@@ -1,7 +1,16 @@
 """One `claude -p` call: returns text, token counts, cost and wall time."""
 import json
+import re
 import subprocess
 import time
+
+
+class Refused(RuntimeError):
+    """The model stopped with stop_reason=refusal."""
+
+
+class UsageLimit(RuntimeError):
+    """Usage / rate limit reached: stop the whole run and resume later."""
 
 
 def call(system_prompt, text, model):
@@ -12,6 +21,11 @@ def call(system_prompt, text, model):
                        encoding="utf-8", timeout=300)
     secs = time.time() - t0
     if p.returncode != 0:
+        if '"stop_reason":"refusal"' in p.stdout:
+            raise Refused(p.stdout[:300])
+        if re.search(r"usage limit|limit reached|rate.?limit|quota|credit balance|resets? at",
+                     p.stdout + p.stderr, re.I):
+            raise UsageLimit((p.stderr or p.stdout)[:300])
         raise RuntimeError(f"claude failed ({p.returncode}): {p.stderr[:300]}{p.stdout[:300]}")
     d = json.loads(p.stdout)
     u = d.get("usage", {})
